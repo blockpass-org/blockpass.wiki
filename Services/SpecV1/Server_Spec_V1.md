@@ -291,6 +291,8 @@ Object stored kycRecord status following Mobile App format
 
 State Transition:
 
+![State Transition](Services/img/status-transition.svg)
+
 ``` mermaid
 graph LR
     NotFound --> Waiting
