@@ -3,8 +3,8 @@
 - [About Blockpass]()
 - Integration
     - [Suggested user flow](https://github.com/blockpass-org/blockpass/wiki/user-flow)
-    - [Server side](https://github.com/blockpass-org/blockpass-serversdk)
-    - [Client side](https://github.com/blockpass-org/blockpass-websdk)
+    - [Server side](https://github.com/blockpass-org/blockpass/wiki/server-integration)
+    - [Client side](https://github.com/blockpass-org/blockpass/wiki/client-integration)
 - SDK
     - JS
         - [Server SDK](https://github.com/blockpass-org/blockpass-serversdk)
