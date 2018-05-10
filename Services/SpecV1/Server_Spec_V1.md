@@ -381,7 +381,7 @@ Certificate Slug:
 
 | Name              | Type          | Description |
 | --------          | --------      | ----------- |
-| ondido            | String        | Onfido certificate       |
+| onfido            | String        | Onfido certificate       |
 
 
 Example: 
