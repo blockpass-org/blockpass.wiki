@@ -281,6 +281,7 @@ Object stored kycRecord status following Mobile App format
 
 
 `KycRecordStatus.status` tables: 
+
 | Status   | Descripton                                    |
 | -------- | --------------------------------------------- |
 | notFound | User has not registered with this Service     |
@@ -302,6 +303,7 @@ graph LR
 
 
 `KycRecordStatus.Identities.status` tables:
+
 | Status   | (Identities or Certificate).status | Description             |
 | -------- | ---------------------------------- | ------------------------|
 | notFound | empty        | User has not registered with this Service     |
@@ -376,6 +378,7 @@ Example:
 ```
 
 Certificate Slug:
+
 | Name              | Type          | Description |
 | --------          | --------      | ----------- |
 | ondido            | String        | Onfido certificate       |
