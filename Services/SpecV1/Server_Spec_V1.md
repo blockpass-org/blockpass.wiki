@@ -291,7 +291,7 @@ Object stored kycRecord status following Mobile App format
 
 State Transition:
 
-![State Transition](Services/img/status-transition.svg)
+![State Transition](Services/img/status-transition.png)
 
 ``` mermaid
 graph LR
