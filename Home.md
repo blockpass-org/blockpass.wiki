@@ -2,7 +2,7 @@
 
 - [About Blockpass]()
 - Integration
-    - [Suggested user flow](/Services/Flow.md)
+    - [Suggested user flow](https://github.com/blockpass-org/blockpass/wiki/User_Flow)
     - [Server side](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1)
     - [Client side](https://github.com/blockpass-org/blockpass/wiki/Client_Spec_V1)
 - SDK
