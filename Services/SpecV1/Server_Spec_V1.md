@@ -148,7 +148,7 @@ Service side will need to give Blockpass team the list of required KYC fields th
 1. [Handshake](#1-Handshake) using mobile provided `auth code` -> **BlockpassToken**
 2. [Query BlockpassProfile](#3-Query-BlockpassProfile) -> Get **BlockpassProfileId** 
 3. Query Your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Return to client
-4. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited )
+4. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode existed )
 
 Example:
 ``` javascript
@@ -217,7 +217,7 @@ Example:
 **Suggestion FLow**: 
 1. [Handshake](#1-Handshake) using mobile provided `auth code` -> **BlockpassToken**
 2. [Query BlockpassProfile](#3-Query-BlockpassProfile) -> Get **BlockpassProfileId** 
-3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited AND Profile in good status)
+3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode existed AND Profile in good status)
 4. Query Your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Base on that status. Generate submit data session: 
     * accessToken: 1 time password for next uploadData session 
     * requiredFields, certs: List of fields or certificate service need user provide
@@ -243,7 +243,7 @@ Example:
 **Suggestion FLow**: 
 1. Check `accessToken` and restore uploadData session. Which created above on `/login` or `/register` endpoints
 2. Consumed user raw-data 
-3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited from uploadData session - redirect from `/login` )
+3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode existed from uploadData session - redirect from `/login` )
 
 
 
