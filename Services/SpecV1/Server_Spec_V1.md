@@ -147,7 +147,7 @@ Service side will need to give Blockpass team the list of required KYC fields th
 **Suggested Flow**: 
 1. [Handshake](#1-Handshake) using mobile provided `auth code` -> **BlockpassToken**
 2. [Query BlockpassProfile](#3-Query-BlockpassProfile) -> Get **BlockpassProfileId** 
-3. Query your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Return to client
+3. Query Your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Return to client
 4. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode existed )
 
 Example:
