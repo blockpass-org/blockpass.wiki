@@ -3,8 +3,8 @@
 - [About Blockpass]()
 - Integration
     - [Suggested user flow](/Services/Flow.md)
-    - [Server side](/Services/SpecV1/Server.md)
-    - [Client side](/Services/SpecV1/Client.md)
+    - [Server side](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1)
+    - [Client side](https://github.com/blockpass-org/blockpass/wiki/Client_Spec_V1)
 - SDK
     - JS
         - [Server SDK](https://github.com/blockpass-org/blockpass-serversdk)
