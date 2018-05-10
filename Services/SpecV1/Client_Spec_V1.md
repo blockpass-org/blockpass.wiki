@@ -1,6 +1,6 @@
 # Target
 
-This document gives a brief introduction on how to integrate your front-end(Web or Mobile App) with Blockpass system.
+This document gives a brief introduction on how to integrate your front-end (Web or Mobile App) with Blockpass system.
 
 ## Prerequisites
 Service front-end will need following information to connect with Blockpass APIs:
@@ -19,13 +19,15 @@ Service side will need to implement Server Sepcification along with this documen
 ### 1. Create SSO SessionCode
 
 **Purpose**: 
-* Client create new SSO session. After that
-    *  Create new [QR code](#QRCode-format) for Website
-    *  [App-link](#App-link-Format) paramater for Mobile app
+* Client creates new SSO session. Depend on target platform one of following case may apply:
+    * Web platform: Website generates a [QR code](#QRCode-format) so User can scan with Blockpass mobile app
+    * Mobile platform: generate an [App-link](#App-link-Format) parameter for Blockpass mobile app, so that Service mobile application can be invoked when registration/login process is done
 
 
 **Endpoint**: `/api/v0.3/service/register/${clientId}`
+
 **Method**: POST
+
 **Header**:
 * Content-Type: application/json
 
@@ -41,10 +43,12 @@ Service side will need to implement Server Sepcification along with this documen
 ### 2. Query status of SessionCode
 
 **Purpose**: 
-* Client monitor SessionCode status 
+* Monitor a session status with `SessionCode`
 
 **Endpoint**: `/api/v0.3/service/register/${session}`
+
 **Method**: GET
+
 **Header**:
 * Content-Type: application/json
 
@@ -68,7 +72,7 @@ Example
 
 ## QRCode format 
 
-Web browser display QRCode contain json format below in order Mobile app can perform SSO
+Website displays QRCode containing data in JSON format below in order for the Mobile application to perform SSO
 
 ``` javascript
 {
@@ -82,7 +86,7 @@ Web browser display QRCode contain json format below in order Mobile app can per
 Session Code Status returned by Blockpass Apis. 
 
 Note:
-* When SessionCode change to state `processing`. QRCode can't consumed by MobileApp any more. (Client must request new session in case previous login failed )
+* When SessionCode change to state `processing`. QRCode will not be accepted by MobileApp anymore. **Client must request new session in case previous login attempt fails**
 
 Example
 ``` javascript
@@ -97,7 +101,7 @@ Status:
 | status      | Description 
 | --------    | --------
 | created     | SSO session created
-| processing  | SSO consumed by Mobile app. Data exchange between Mobile app and Service endpoints is processing
+| processing  | SSO consumed by Mobile app. Data exchange between Mobile app and Service endpoints is in progress
 | success     | SSO session processing complete
 | failed      | SSO session processing failed
 
