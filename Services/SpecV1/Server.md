@@ -1,13 +1,26 @@
-## I. Targets:
+# Targets:
+This document gives a brief introduction on how to integrate your backend with Blockpass system.
+- First we introduce some [Blockpass APIs](#Blockpass-API) (**yes, we provided these APIs**) which let Services create a user session, query user info and notice user when login/registration finishes.
+- Then we describe the [4 endpoints](#II-Service-Endpoints) that **need to be implemented on Service backend**. 
+- The data structure for the 4 endpoints' request parameter and response can be found in the [final section](#III-MobileApp-Data-Exchange).
 
-[Todo] a.Ton viet dùm mấy chữ đại loại. Tau cần maiz lam zi bla bla. Mệt rồi zia ăn cơm đây
+## Prerequisites
+Service backend will need following information to connect with Blockpass APIs:
+- `$CLIENT_ID`: ID for Service
+- `$CLIENT_SECRET`: secret key used to generate handshake session
+- `$BASE_URL`: base url to request Blockapss APIs (Blockpass APIs Host)
 
-## I. Blockpass API (Blockpass provided)
+At the moment these information will be provided directly from Blockpass team. Later Services can use Blockpass Developer page to generate these infos respectively.
+
+Service side will need to give Blockpass team the list of required KYC fields that they want User to provide (eg name, dob, selfie, Onfido certificate etc...)
+
+
+## I. Blockpass API
 
 ### 1. Handshake
 
 **Purpose**: 
-* Authorize with Blockpass server (provided mobile app `code`). If this code is correctly Blockpass server will return `BlockpassToken`
+* Authorize with Blockpass server (using`auth code` provided by mobile app). If this code is correct Blockpass server will return `BlockpassToken`
 
 
 
@@ -60,7 +73,7 @@
 ### 3. Query BlockpassProfile
 
 **Purpose**: 
-* Query User Blockpass Profile. `BlockpassToken` is required
+* Query User Blockpass Profile. `BlockpassToken` required
 
 
 **Endpoint**: `/api/v0.3/oauth2/profile`
@@ -81,7 +94,7 @@
 ### 4. Single Sign on Complete
 
 **Purpose**: 
-* Single Sign-on complete. `extraData`. Browser will get that info via WebSdk
+* Single Sign-on complete with services `extraData`. Browser will get that `extraData` via WebSdk
 
 
 **Endpoint**: `/api/v0.3/service/complete/`
@@ -111,13 +124,13 @@
 }
 ```
 
-## II. Service Endpoints ( Implement by services )
+## II. Service Endpoints
 
 
 ### 1. /status
 **Purpose**: 
 
-* Mobile client communication with services to query user **KycRecord** status
+* Mobile app communicate with services to query user [KycRecordStatus](#1-KycRecordStatus) status
 
 **Method**: POST
 **Header**:
@@ -132,7 +145,7 @@
 * [KycRecordStatus](#1-KycRecordStatus)
 
 **Suggestion FLow**: 
-1. [Handshake](#1-Handshake) using mobile provided `code` -> **BlockpassToken**
+1. [Handshake](#1-Handshake) using mobile provided `auth code` -> **BlockpassToken**
 2. [Query BlockpassProfile](#3-Query-BlockpassProfile) -> Get **BlockpassProfileId** 
 3. Query Your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Return to client
 4. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited )
@@ -166,20 +179,20 @@ Example:
 ### 2. /register and /login
 **Purpose**: 
 
-* Mobile client call to begin their registation / login flow. Service should return 
+* Mobile app call to start  registation / login process. Service should return. What is the next thing Mobile app should do
     * `nextAction`: What client should do next:
-      * none: Mobile App do nothing
-      * upload: Mobile App will perform user 's data upload (following fields below required)
+      * *none*: Mobile App do nothing
+      * *upload*: Mobile app will perform user 's data upload (following fields below required)
 
     
     * `accessToken`: 1 time password using for next action`/uploadData`
-    * `requiredFields`: Required slug client must provided
-    * `certs`: Optional certificate user should provided 
+    * `requiredFields`: Required slugs user must provide
+    * `certs`: Optional certificate user should provide 
 
 * Note: 
     * All requestable fields can be found below [Fields and Certificates](#1-Available-Identities-And-Certificates)
-    * `requiredFields` list must be approved by Blockpass via developer portal 
-    * Optional: It is mean user can deny to provided that info
+    * `requiredFields` and `certs` list must be approved by Blockpass via developer portal. if not mobile app will **reject to send data to service**
+    * *Optional*: It is mean user can deny to provided that info
     * `/register` will be called when user press Register on Mobile App. **Don't provide sessionCode** 
     * `/login` will be called when Mobile App consumed QR code via Website. 
 
@@ -202,18 +215,17 @@ Example:
 ```
 
 **Suggestion FLow**: 
-1. [Handshake](#1-Handshake) using mobile provided `code` -> **BlockpassToken**
+1. [Handshake](#1-Handshake) using mobile provided `auth code` -> **BlockpassToken**
 2. [Query BlockpassProfile](#3-Query-BlockpassProfile) -> Get **BlockpassProfileId** 
 3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited AND Profile in good status)
 4. Query Your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Base on that status. Generate submit data session: 
     * accessToken: 1 time password for next uploadData session 
-    * uploadDataToken: Client must provided this to update data
-    * requiredFields, certs: List of field *missing* or *need to be update*
+    * requiredFields, certs: List of fields or certificate service need user provide
 
 ### 3. /uploadData: 
 **Purpose**: 
 
-* Mobile client collect / asking user permission and upload data to services
+* Mobile app collect and asking user permission and upload data to services (optional certificate)
 **Method**: POST
 **Header**:
 * Content-Type: multipart/form-data
@@ -229,9 +241,9 @@ Example:
 ```
 
 **Suggestion FLow**: 
-1. Check `accessToken` and restore uploadData session
+1. Check `accessToken` and restore uploadData session. Which created above on `/login` or `/register` endpoints
 2. Consumed user raw-data 
-3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited from uploadData session )
+3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited from uploadData session - redirect from `/login` )
 
 
 
@@ -274,7 +286,7 @@ Object stored kycRecord status following Mobile App format
 | notFound | User has not registered with this Service     |
 | waiting  | Waiting for user data to upload completely    |
 | inreview | User identity is in review                    |
-| approved | Review process is success, (Service may proceed to issue Certificate for User) |
+| approved | Review process is success, (Service may proceed to issue Certificate to User) |
 
 State Transition:
 
@@ -294,9 +306,9 @@ graph LR
 | -------- | ---------------------------------- | ------------------------|
 | notFound | empty        | User has not registered with this Service     |
 | waiting  | received     | User data has been successfully uploaded      |
-|          | missing      | User data has problems when uploading         |
+|          | missing      | User data corrupting (mostly by network issues last upload session)         |
 | inreview |              | User identity is in review process            |
-|          | rejected     | User identity is rejected -> should notice user to reupload |
+|          | rejected     | User identity is rejected. Notice user to reupload. In this case service must provide reason in `KycRecordStatus.Identities.comment` field |
 |          | approved     | User identity is accepted                     |
 | approved | *            | Review process is done (Service may proceed to issue Certificate for User)                            |
 
