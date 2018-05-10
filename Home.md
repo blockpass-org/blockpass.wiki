@@ -4,7 +4,7 @@
 - Integration
     - [Suggested user flow](https://github.com/blockpass-org/blockpass/wiki/User_Flow)
     - [Server side](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1)
-    - [Client side](https://github.com/blockpass-org/blockpass/wiki/Client_Spec_V1)
+    - [Client side](https://github.com/blockpass-org/blockpass/wiki/Client_Spec_V1)
 - SDK
     - JS
         - [Server SDK](https://github.com/blockpass-org/blockpass-serversdk)
