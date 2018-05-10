@@ -1,7 +1,6 @@
 # Welcome to the Blockpass Wiki
 
 - [About Blockpass]()
-- [Whitepaper]()
 - [Getting started](https://github.com/blockpass-org/blockpass/wiki/Getting-Started)
     - [Configuring your Service](https://github.com/blockpass-org/blockpass/wiki/Service-Configuration)
     - [Server API](https://github.com/blockpass-org/blockpass/wiki/Server-API)
