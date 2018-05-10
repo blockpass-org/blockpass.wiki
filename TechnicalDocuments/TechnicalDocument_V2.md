@@ -52,7 +52,7 @@ root1                      root2
 |ref -> root0              |ref -> root1
 ```
 
-![info](./img/flow_update_root.png)
+![info](../TechnicalDocuments/img/flow_update_root.png)
 
 - Work Flow: 
 ```mermaid
@@ -223,7 +223,7 @@ Console Output Log:
 
 ### Sequence Chart for User Registration
 
-![info](img/user_register.png)
+![info](../TechnicalDocuments/img/user_register.png)
 
 ```mermaid
 sequenceDiagram
@@ -245,7 +245,7 @@ Note right of 3rdServer: Triple check user identities ( API Hash, Client Raw Ide
 ```
 
 ### Sequence Chart for Website (SSO)
-![info](img/user_sso_website.png)
+![info](../TechnicalDocuments/img/user_sso_website.png)
 
 ```mermaid
 sequenceDiagram
@@ -272,7 +272,7 @@ API -->> Web: Login Complete (CustomData)
 ```
 
 ### Sequence Chart for 3rdApp (SSO)
-![info](img/user_sso_app.png)
+![info](../TechnicalDocuments/img/user_sso_app.png)
 
 ```mermaid
 sequenceDiagram
@@ -301,7 +301,7 @@ App ->> 3rdApp: AppLink(CustomData)
 ```
 
 ### Sequence Chart for 3rd Certificate
-![info](img/cert_issues.png)
+![info](../TechnicalDocuments/img/cert_issues.png)
 
 ```mermaid
 sequenceDiagram
