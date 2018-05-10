@@ -281,6 +281,7 @@ Object stored kycRecord status following Mobile App format
 
 
 `KycRecordStatus.status` tables: 
+
 | Status   | Descripton                                    |
 | -------- | --------------------------------------------- |
 | notFound | User has not registered with this Service     |
@@ -289,6 +290,8 @@ Object stored kycRecord status following Mobile App format
 | approved | Review process is success, (Service may proceed to issue Certificate to User) |
 
 State Transition:
+
+![State Transition](Services/img/status-transition.png)
 
 ``` mermaid
 graph LR
@@ -302,6 +305,7 @@ graph LR
 
 
 `KycRecordStatus.Identities.status` tables:
+
 | Status   | (Identities or Certificate).status | Description             |
 | -------- | ---------------------------------- | ------------------------|
 | notFound | empty        | User has not registered with this Service     |
@@ -376,6 +380,7 @@ Example:
 ```
 
 Certificate Slug:
+
 | Name              | Type          | Description |
 | --------          | --------      | ----------- |
 | ondido            | String        | Onfido certificate       |
