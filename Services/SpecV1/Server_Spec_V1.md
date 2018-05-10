@@ -179,20 +179,19 @@ Example:
 ### 2. /register and /login
 **Purpose**: 
 
-* Mobile app call to start registration / login process. Service should return `nextAction` to instruct Mobile app what it should do next
+* Mobile app calls to start registration / login process. Service should return `nextAction` to instruct Mobile app what it should do next
     * `nextAction`: What client should do next:
       * *none*: do nothing
       * *upload*: perform user's data upload (following fields below required)
     * `accessToken`: one-time password using for next action `/uploadData`
-    * `requiredFields`: Required slugs user must provide
-    * `certs`: Optional certificate user should provide 
+    * `requiredFields`: Required Identity fields user must provide
+    * `certs`: certificate that Services expects from User **(optional, User can choose whether to send or not)**
 
 * Note: 
-    * All requestable fields can be found below [Fields and Certificates](#1-Available-Identities-And-Certificates)
-    * `requiredFields` and `certs` list must be approved by Blockpass via Developer portal. If not Mobile app will **reject to send data to service**
-    * *Optional*: user can choose whether to provide that info or not
-    * `/register` will be called when user press Register on Mobile App. **Doesn't need to provide sessionCode in the request** 
-    * `/login` will be called when Mobile App consumed QR code via Website. 
+    * More information on `requiredFields` & `certs` can be found in section [Fields and Certificates](#1-Available-Identities-And-Certificates)
+    * `requiredFields` and `certs` list must be approved by Blockpass. If not Mobile application will **decline sending those data to Service**.
+    * `/register` will be called when User presses Register on Mobile App. **sessionCode is not included in the request**.
+    * `/login` will be called when Mobile App consumes QR code via Website. 
 
 **Method**: POST
 
