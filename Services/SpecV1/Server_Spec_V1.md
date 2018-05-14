@@ -1,8 +1,8 @@
 # Targets:
 This document gives a brief introduction on how to integrate your backend with Blockpass system.
-- First we introduce some [Blockpass APIs](#Blockpass-API) (**yes, we provided these APIs**) which let Services create a user session, query user info and notice user when login/registration finishes.
-- Then we describe the [4 endpoints](#II-Service-Endpoints) that **need to be implemented on Service backend**. 
-- The data structure for the 4 endpoints' request parameter and response can be found in the [final section](#III-MobileApp-Data-Exchange).
+- First we introduce some [Blockpass APIs](#blockpass-api) (**yes, we provided these APIs**) which let Services create a user session, query user info and notice user when login/registration finishes.
+- Then we describe the [4 endpoints](#ii-service-endpoints) that **need to be implemented on Service backend**. 
+- The data structure for the 4 endpoints' request parameter and response can be found in the [final section](#iii-mobileapp-data-exchange).
 
 ## Prerequisites
 Service backend will need following information to connect with Blockpass APIs:
@@ -130,7 +130,7 @@ Service side will need to give Blockpass team the list of required KYC fields th
 ### 1. /status
 **Purpose**: 
 
-* Mobile app communicate with services to query user [KycRecordStatus](#1-KycRecordStatus) status
+* Mobile app communicate with services to query user [KycRecordStatus](#1-kycrecordstatus) status
 
 **Method**: POST
 **Header**:
@@ -142,13 +142,13 @@ Service side will need to give Blockpass team the list of required KYC fields th
 
 
 **Response(json)**:
-* [KycRecordStatus](#1-KycRecordStatus)
+* [KycRecordStatus](#1-kycrecordstatus)
 
 **Suggestion FLow**: 
-1. [Handshake](#1-Handshake) using mobile provided `auth code` -> **BlockpassToken**
-2. [Query BlockpassProfile](#3-Query-BlockpassProfile) -> Get **BlockpassProfileId** 
-3. Query Your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Return to client
-4. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited )
+1. [Handshake](#1-handshake) using mobile provided `auth code` -> **BlockpassToken**
+2. [Query BlockpassProfile](#3-query-blockpassprofile) -> Get **BlockpassProfileId** 
+3. Query Your database and generate  [KycRecordStatus](#1-kycrecordstatus) => Return to client
+4. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode exited )
 
 Example:
 ``` javascript
@@ -190,7 +190,7 @@ Example:
     * `certs`: Optional certificate user should provide 
 
 * Note: 
-    * All requestable fields can be found below [Fields and Certificates](#1-Available-Identities-And-Certificates)
+    * All requestable fields can be found below [Fields and Certificates](#1-available-identities-and-certificates)
     * `requiredFields` and `certs` list must be approved by Blockpass via developer portal. if not mobile app will **reject to send data to service**
     * *Optional*: It is mean user can deny to provided that info
     * `/register` will be called when user press Register on Mobile App. **Don't provide sessionCode** 
@@ -215,10 +215,10 @@ Example:
 ```
 
 **Suggestion FLow**: 
-1. [Handshake](#1-Handshake) using mobile provided `auth code` -> **BlockpassToken**
-2. [Query BlockpassProfile](#3-Query-BlockpassProfile) -> Get **BlockpassProfileId** 
-3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited AND Profile in good status)
-4. Query Your database and generate  [KycRecordStatus](#1-KycRecordStatus) => Base on that status. Generate submit data session: 
+1. [Handshake](#1-handshake) using mobile provided `auth code` -> **BlockpassToken**
+2. [Query BlockpassProfile](#3-query-blockpassprofile) -> Get **BlockpassProfileId** 
+3. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode exited AND Profile in good status)
+4. Query Your database and generate  [KycRecordStatus](#1-kycrecordstatus) => Base on that status. Generate submit data session: 
     * accessToken: 1 time password for next uploadData session 
     * requiredFields, certs: List of fields or certificate service need user provide
 
@@ -231,7 +231,7 @@ Example:
 * Content-Type: multipart/form-data
 
 **Body(multipart/form-data)**:
-* [Multipart-UploadData](#2-Multipart-UploadData)
+* [Multipart-UploadData](#2-multipart-uploaddata)
 
 **Response(json)**:
 ``` javascript
@@ -243,7 +243,7 @@ Example:
 **Suggestion FLow**: 
 1. Check `accessToken` and restore uploadData session. Which created above on `/login` or `/register` endpoints
 2. Consumed user raw-data 
-3. Generate SSOPayload and forward to [Single Sign on Complete](#Single-Sign-on-Complete) (optional if sessionCode exited from uploadData session - redirect from `/login` )
+3. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode exited from uploadData session - redirect from `/login` )
 
 
 
@@ -686,4 +686,46 @@ Example:
   },
   "addedToProfileTime": 1525760218959
 }
+```
+
+## 4. Mobile App <-> Service SSO sequence diagram
+
+![Mobile app sso](Services/img/mobile-app-login.png)
+
+``` mermaid
+sequenceDiagram
+participant MobileApp
+participant Services
+
+MobileApp->>Services: /status
+Note right of Services: bpId -> status -> has record -> Sso Complete
+Services-->>MobileApp: your kyc status
+Note left of MobileApp: status='notFound'
+MobileApp->>Services:/login
+Note right of Services: create record -> uploadToken
+Services-->>MobileApp:upload following data
+Note left of MobileApp: requiredFields, certs (ask user)
+MobileApp->>Services:/upload
+Note right of Services: store data -> Sso Complete
+```
+
+## 5. Mobile App <-> Service Register sequence diagram
+
+![Mobile app register](Services/img/mobile-app-register.png)
+
+``` mermaid
+sequenceDiagram
+participant MobileApp
+participant Services
+
+MobileApp->>Services: /status
+Note right of Services: bpId -> status -> has record -> finish
+Services-->>MobileApp: your kyc status
+Note left of MobileApp: status='notFound'
+MobileApp->>Services:/register
+Note right of Services: create record -> uploadToken
+Services-->>MobileApp:upload following data
+Note left of MobileApp: requiredFields, certs (ask user)
+MobileApp->>Services:/upload
+Note right of Services: store data -> finish
 ```
