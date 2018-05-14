@@ -20,20 +20,20 @@ Service side will need to give Blockpass team the list of required KYC fields th
 ### 1. Handshake
 
 **Purpose**: 
-* Authorize with Blockpass server (using`auth code` provided by mobile app). If this code is correct Blockpass server will return `BlockpassToken`
-
-
+* Authorize with Blockpass server (using `auth code` provided by mobile app). If this code is correct Blockpass server will return `BlockpassToken`
 
 **Endpoint**: `/api/v0.3/oauth2/token`
+
 **Method**: POST
+
 **Header**:
 * Content-Type: application/json
 
 **Body(json)**:
-* client_id: Service clientId
-* client_secret: Service secretId
-* code: BlockpassMobile auth code
-* grant_type: must be `authoriaztioncode`
+* client_id: `$CLIENT_ID`
+* client_secret: `$CLIENT_SECRET`
+* code: Blockpass Mobile auth code
+* grant_type: must be `authorizationcode`
 * session_code (optional): SSO SessionCode
 
 **Response**: 
@@ -49,16 +49,16 @@ Service side will need to give Blockpass team the list of required KYC fields th
 ### 2. Refresh AccessToken
 
 **Purpose**: 
-* Refresh expired `BlockpassToken`
-
+* Re-issue a new `BlockpassToken`
 
 **Endpoint**: `/api/v0.3/service/renewStoc`
+
 **Method**: POST
 
 **Body(json)**:
 * stoc: `BlockpassToken.access_token`
 * stoc_refresh: `BlockpassToken.refresh_token`
-* client_secret: Service secretId
+* client_secret: `$CLIENT_SECRET`
 
 **Response**: 
 * Renew **BlockpassToken** (JSON):
@@ -73,11 +73,12 @@ Service side will need to give Blockpass team the list of required KYC fields th
 ### 3. Query BlockpassProfile
 
 **Purpose**: 
-* Query User Blockpass Profile. `BlockpassToken` required
-
+* Query User Blockpass Profile, requires a `BlockpassToken`
 
 **Endpoint**: `/api/v0.3/oauth2/profile`
+
 **Method**: POST
+
 **Header**:
 * Content-Type: application/json
 * Authorization: `BlockpassToken.access_token`
@@ -94,11 +95,12 @@ Service side will need to give Blockpass team the list of required KYC fields th
 ### 4. Single Sign on Complete
 
 **Purpose**: 
-* Single Sign-on complete with services `extraData`. Browser will get that `extraData` via WebSdk
-
+* Single Sign-on completes with Service's `extraData`. Browser will receive that `extraData` via WebSdk
 
 **Endpoint**: `/api/v0.3/service/complete/`
+
 **Method**: POST
+
 **Header**:
 * Content-Type: application/json
 * Authorization: `BlockpassToken.access_token`
@@ -113,7 +115,6 @@ Service side will need to give Blockpass team the list of required KYC fields th
 }
 ```
 
-
 **Response**: 
 * **KycProfile** (JSON):
 ``` javascript
@@ -126,29 +127,28 @@ Service side will need to give Blockpass team the list of required KYC fields th
 
 ## II. Service Endpoints
 
-
 ### 1. /status
 **Purpose**: 
 
-* Mobile app communicate with services to query user [KycRecordStatus](#1-kycrecordstatus) status
+* Mobile app communicates with Service to query user [KycRecordStatus](#1-kycrecordstatus) status
 
 **Method**: POST
 **Header**:
 * Content-Type: application/json
 
 **Body(json)**:
-* code: Service secretId
+* code: `auth code`
 * sessionCode (optional): SSO Session Code
 
 
 **Response(json)**:
 * [KycRecordStatus](#1-kycrecordstatus)
 
-**Suggestion FLow**: 
+**Suggested Flow**: 
 1. [Handshake](#1-handshake) using mobile provided `auth code` -> **BlockpassToken**
 2. [Query BlockpassProfile](#3-query-blockpassprofile) -> Get **BlockpassProfileId** 
 3. Query Your database and generate  [KycRecordStatus](#1-kycrecordstatus) => Return to client
-4. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode exited )
+4. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode existed )
 
 Example:
 ``` javascript
@@ -162,7 +162,7 @@ Example:
     ]
 }
 
-//Exiting user record status 
+//Existing user record status 
 {
     status: 'waiting|inreview|approved',
     message: 'summary text',
@@ -179,54 +179,52 @@ Example:
 ### 2. /register and /login
 **Purpose**: 
 
-* Mobile app call to start  registation / login process. Service should return. What is the next thing Mobile app should do
+* Mobile app calls to start registration / login process. Service should return `nextAction` to instruct Mobile app what it should do next
     * `nextAction`: What client should do next:
-      * *none*: Mobile App do nothing
-      * *upload*: Mobile app will perform user 's data upload (following fields below required)
-
-    
-    * `accessToken`: 1 time password using for next action`/uploadData`
-    * `requiredFields`: Required slugs user must provide
-    * `certs`: Optional certificate user should provide 
+      * *none*: do nothing
+      * *upload*: perform user's data upload (following fields below required)
+    * `accessToken`: one-time password using for next action `/uploadData`
+    * `requiredFields`: Required Identity fields user must provide
+    * `certs`: certificate that Services expects from User **(optional, User can choose whether to send or not)**
 
 * Note: 
-    * All requestable fields can be found below [Fields and Certificates](#1-available-identities-and-certificates)
-    * `requiredFields` and `certs` list must be approved by Blockpass via developer portal. if not mobile app will **reject to send data to service**
-    * *Optional*: It is mean user can deny to provided that info
-    * `/register` will be called when user press Register on Mobile App. **Don't provide sessionCode** 
-    * `/login` will be called when Mobile App consumed QR code via Website. 
+    * More information on `requiredFields` & `certs` can be found in section [Fields and Certificates](#1-available-identities-and-certificates)
+    * `requiredFields` and `certs` list must be approved by Blockpass. If not Mobile application will **decline sending those data to Service**.
+    * `/register` will be called when User presses Register on Mobile App. **sessionCode is not included in the request**.
+    * `/login` will be called when Mobile App consumes QR code via Website. 
 
 **Method**: POST
+
 **Header**:
 * Content-Type: application/json
 
 **Body(json)**:
-* code: Service secretId
+* code: `auth code`
 * sessionCode (optional) : SSO Session Code
-
 
 **Response(json)**:
 ``` javascript
 {
-    accessToken: '...', // 1 time password for update data
+    accessToken: '...', // one-time password for update data
     requiredFields: ['phone', 'email'], 
     certs: ['onfido']
 }
 ```
 
-**Suggestion FLow**: 
-1. [Handshake](#1-handshake) using mobile provided `auth code` -> **BlockpassToken**
+**Suggested FLow**: 
+1. [Handshake](#1-handshake) using Mobile's `auth code` -> **BlockpassToken**
 2. [Query BlockpassProfile](#3-query-blockpassprofile) -> Get **BlockpassProfileId** 
-3. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode exited AND Profile in good status)
+3. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode is existed AND Profile is in good status)
 4. Query Your database and generate  [KycRecordStatus](#1-kycrecordstatus) => Base on that status. Generate submit data session: 
-    * accessToken: 1 time password for next uploadData session 
-    * requiredFields, certs: List of fields or certificate service need user provide
+    * accessToken: one-time password for next `uploadData` session 
+    * requiredFields, certs: List of fields or certificate Service needs user to provide
 
 ### 3. /uploadData: 
 **Purpose**: 
+* Mobile app checks for require fields, asks for User permission and upload data and certificate (optional)) to Service
 
-* Mobile app collect and asking user permission and upload data to services (optional certificate)
 **Method**: POST
+
 **Header**:
 * Content-Type: multipart/form-data
 
@@ -240,10 +238,10 @@ Example:
 }
 ```
 
-**Suggestion FLow**: 
+**Suggested Flow**: 
 1. Check `accessToken` and restore uploadData session. Which created above on `/login` or `/register` endpoints
-2. Consumed user raw-data 
-3. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode exited from uploadData session - redirect from `/login` )
+2. Consume User raw-data 
+3. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode existed from uploadData session - redirect from `/login` )
 
 
 
@@ -263,7 +261,7 @@ Object stored kycRecord status following Mobile App format
     identities: [
         {
             slug: 'slug name',
-            status: 'received|rejected| approved|missing',
+            status: 'received|rejected|approved|missing',
             comment: 'reviewer comment'
         },
         //....
@@ -271,7 +269,7 @@ Object stored kycRecord status following Mobile App format
     certificates: [
         {
             slug: 'slug name',
-            status: 'received|rejected| approved|missing',
+            status: 'received|rejected|approved|missing',
             comment: 'reviewer comment'
         },
         //....
@@ -310,9 +308,9 @@ graph LR
 | -------- | ---------------------------------- | ------------------------|
 | notFound | empty        | User has not registered with this Service     |
 | waiting  | received     | User data has been successfully uploaded      |
-|          | missing      | User data corrupting (mostly by network issues last upload session)         |
+|          | missing      | User data corrupts (mostly by network problem in previous upload session)         |
 | inreview |              | User identity is in review process            |
-|          | rejected     | User identity is rejected. Notice user to reupload. In this case service must provide reason in `KycRecordStatus.Identities.comment` field |
+|          | rejected     | User identity is rejected. Notice user to reupload. In this case Service must provide reason in `KycRecordStatus.Identities.comment` field |
 |          | approved     | User identity is accepted                     |
 | approved | *            | Review process is done (Service may proceed to issue Certificate for User)                            |
 
@@ -383,7 +381,7 @@ Certificate Slug:
 
 | Name              | Type          | Description |
 | --------          | --------      | ----------- |
-| ondido            | String        | Onfido certificate       |
+| onfido            | String        | Onfido certificate       |
 
 
 Example: 
