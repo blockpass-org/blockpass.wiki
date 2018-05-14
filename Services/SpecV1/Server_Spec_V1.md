@@ -1,4 +1,28 @@
-# Targets:
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents** 
+
+- [Targets:](#targets)
+- [Prerequisites](#prerequisites)
+- [I. Blockpass API](#i-blockpass-api)
+  - [1. Handshake](#1-handshake)
+  - [2. Refresh AccessToken](#2-refresh-accesstoken)
+  - [3. Query BlockpassProfile](#3-query-blockpassprofile)
+  - [4. Single Sign on Complete](#4-single-sign-on-complete)
+- [II. Service Endpoints](#ii-service-endpoints)
+  - [1. /status](#1-status)
+  - [2. /register and /login](#2-register-and-login)
+  - [3. /uploadData:](#3-uploaddata)
+- [III. MobileApp Data Exchange:](#iii-mobileapp-data-exchange)
+  - [1. KycRecordStatus:](#1-kycrecordstatus)
+  - [2. Multipart-UploadData](#2-multipart-uploaddata)
+  - [3. Available Identities And Certificates:](#3-available-identities-and-certificates)
+  - [4. Mobile App <-> Service SSO sequence diagram](#4-mobile-app---service-sso-sequence-diagram)
+  - [5. Mobile App <-> Service Register sequence diagram](#5-mobile-app---service-register-sequence-diagram)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+## Targets:
 This document gives a brief introduction on how to integrate your backend with Blockpass system.
 - First we introduce some [Blockpass APIs](#blockpass-api) (**yes, we provided these APIs**) which let Services create a user session, query user info and notice user when login/registration finishes.
 - Then we describe the [4 endpoints](#ii-service-endpoints) that **need to be implemented on Service backend**. 
@@ -248,7 +272,7 @@ Example:
 
 ## III. MobileApp Data Exchange:
 
-## 1. KycRecordStatus:
+### 1. KycRecordStatus:
 
 Object stored kycRecord status following Mobile App format
 
@@ -315,7 +339,7 @@ graph LR
 | approved | *            | Review process is done (Service may proceed to issue Certificate for User)                            |
 
 
-## 2. Multipart-UploadData
+### 2. Multipart-UploadData
 
 
 ``` 
@@ -343,7 +367,7 @@ Content-Type: image/svg+xml
 ------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ```
 
-## 3. Available Identities And Certificates:
+### 3. Available Identities And Certificates:
 
 
 Identities Slug:
@@ -686,7 +710,7 @@ Example:
 }
 ```
 
-## 4. Mobile App <-> Service SSO sequence diagram
+### 4. Mobile App <-> Service SSO sequence diagram
 
 ![Mobile app sso](Services/img/mobile-app-login.png)
 
@@ -707,7 +731,7 @@ MobileApp->>Services:/upload
 Note right of Services: store data -> Sso Complete
 ```
 
-## 5. Mobile App <-> Service Register sequence diagram
+### 5. Mobile App <-> Service Register sequence diagram
 
 ![Mobile app register](Services/img/mobile-app-register.png)
 

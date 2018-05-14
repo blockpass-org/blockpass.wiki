@@ -1,3 +1,19 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**
+
+- [Target](#target)
+  - [Prerequisites](#prerequisites)
+- [Client Blockpass APIs](#client-blockpass-apis)
+  - [1. Create SSO SessionCode](#1-create-sso-sessioncode)
+  - [2. Query status of SessionCode](#2-query-status-of-sessioncode)
+- [MobileApp Data Exchange](#mobileapp-data-exchange)
+  - [QRCode format](#qrcode-format)
+  - [SessionCodeStatus](#sessioncodestatus)
+  - [App-link Format](#app-link-format)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Target
 
 This document gives a brief introduction on how to integrate your front-end (Web or Mobile App) with Blockpass system.
@@ -16,7 +32,7 @@ Service side will need to implement Server Sepcification along with this documen
 
 # Client Blockpass APIs
 
-### 1. Create SSO SessionCode
+## 1. Create SSO SessionCode
 
 **Purpose**: 
 * Client creates new SSO session. Depend on target platform one of following case may apply:
@@ -40,7 +56,7 @@ Service side will need to implement Server Sepcification along with this documen
 }
 ```
 
-### 2. Query status of SessionCode
+## 2. Query status of SessionCode
 
 **Purpose**: 
 * Monitor a session status with `SessionCode`
