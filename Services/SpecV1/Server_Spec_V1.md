@@ -229,6 +229,7 @@ Example:
 **Response(json)**:
 ``` javascript
 {
+    nextAction: 'upload',
     accessToken: '...', // one-time password for update data
     requiredFields: ['phone', 'email'], 
     certs: ['onfido']
