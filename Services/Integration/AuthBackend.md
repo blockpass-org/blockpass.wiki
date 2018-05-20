@@ -15,7 +15,7 @@
 - [Blockpass Data Exchange](#blockpass-data-exchange)
   - [BasicAuth](#basicauth)
   - [SSO-Complete](#sso-complete)
-- [Implementation](#implementation)
+- [Example Implementation](#example-implementation)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
