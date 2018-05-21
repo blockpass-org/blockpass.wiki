@@ -272,6 +272,6 @@ Output
 
 ## Example Implementation
 
-- Python: [https://github.com/tinnhlt-ibl/blockpass-authservice-example-python](https://github.com/tinnhlt-ibl/blockpass-authservice-example-python)
+- Python: [https://github.com/blockpass-org/service-auth-example-python](https://github.com/blockpass-org/service-auth-example-python)
 
 - Node: <repo_link>
