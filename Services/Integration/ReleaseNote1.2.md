@@ -22,13 +22,16 @@
 
 - Update UI of service screens
 
-![User profile under review by service](Services/img/review.png)
+![User profile under review by service](Services/img/inreview.png)
+
 **User profile under review by service**
 
 ![Some identity fields user should correct](Services/img/rejected.png)
+
 **Some identity fields user should correct**
 
 ![Kyc process completed](Services/img/approve.png)
+
 **Kyc process completed**
 
 
