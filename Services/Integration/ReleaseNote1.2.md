@@ -7,11 +7,11 @@
 - Update UI of service screens
 - Display BPID of current user for each service (local and  staging versions only). Click on BPID to copy to clipboard
 
-![Debug](Services/img/1.2.bpid.png =200x)
+![Debug](Services/img/1.2.bpid.png)
 
 - Display HTTP request error for service API (local and  staging versions only)
 
-![Debug](Services/img/1.2.error.png =200x)
+![Debug](Services/img/1.2.error.png)
 
 ## Integration ChangeLogs
 
