@@ -7,11 +7,11 @@
 - Update UI of service screens
 - Display BPID of current user for each service (local and  staging versions only). Click on BPID to copy to clipboard
 
-![Debug](Services/img/1.2.bpid.png)
+![Debug](Services/img/1.2.bpid.png =200x)
 
 - Display HTTP request error for service API (local and  staging versions only)
 
-![Debug](Services/img/1.2.error.png)
+![Debug](Services/img/1.2.error.png =200x)
 
 ## Integration ChangeLogs
 
@@ -23,3 +23,5 @@
 
 - Send push notifications to users via new endpoints
 - Reject user fields and add reason of rejection => allow user to re-upload data
+
+
