@@ -16,9 +16,23 @@
 
 ## Mobile App ChangeLogs
 
-- Certificate slug ‘onfido’ format deprecated
+- Certificate slug ‘onfido’ format `deprecated`
+
 - New format standard for certificate `onfido-service-cert` and `complyadvantage-service-cert` (and future certificates)
+
 - Update UI of service screens
+
+![User profile under review by service](Services/img/review.png)
+**User profile under review by service**
+
+![Some identity fields user should correct](Services/img/rejected.png)
+**Some identity fields user should correct**
+
+![Kyc process completed](Services/img/approve.png)
+**Kyc process completed**
+
+
+
 - Display BPID of current user for each service (local and  staging versions only). Click on BPID to copy to clipboard
 
 ![Debug](Services/img/1.2.bpid.png)
@@ -42,7 +56,7 @@
 
 - Server SDK Javascript and example available [link](https://github.com/blockpass-org/blockpass-serversdk)
 
-- **(Critical)** Change configuration allow `onfido-service-cert` and `complyadvantage-service-cert` recieved
+- **(Critical)** Change configuration allow [onfido-service-cert]((https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#31-onfido-service-cert-version-12)) and [complyadvantage-service-cert](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#32-complyadvantage-service-cert-version-12)
 
 ``` javascript
 // old:
@@ -53,7 +67,7 @@
 
 ```
 
-- **(Optional)** Send push notification to user using [SendPushApi](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification)
+- **(Optional)** Send push notification to user using [SendPushAPI](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification)
 
 ``` javascript
 
@@ -76,7 +90,7 @@ if (bpToken != kycRecord.bpToken) {
 
 ```
 
-- **(Optional)** Return user-friendly identities status to mobile app
+- **(Optional)** Return user-friendly identities status to mobile app [more details](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#1-kycrecordstatus)
 
   - `received`: data recieved by service and under review
   - `approved`: data fields approved by service
