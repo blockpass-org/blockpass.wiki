@@ -22,19 +22,17 @@
 
 - Update UI of service screens
 
-![User profile under review by service](Services/img/inreview.png)
-
 **User profile under review by service**
 
-![Some identity fields user should correct](Services/img/rejected.png)
+![User profile under review by service](Services/img/inreview.png)
 
 **Some identity fields user should correct**
 
-![Kyc process completed](Services/img/approve.png)
+![Some identity fields user should correct](Services/img/rejected.png)
 
 **Kyc process completed**
 
-
+![Kyc process completed](Services/img/approve.png)
 
 - Display BPID of current user for each service (local and  staging versions only). Click on BPID to copy to clipboard
 
