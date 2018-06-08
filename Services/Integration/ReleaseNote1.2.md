@@ -3,12 +3,12 @@
 **Table of Contents**
 
 - [Blockpass Mobile 1.2](#blockpass-mobile-12)
-  - [Mobile App ChangeLogs](#mobile-app-changelogs)
-  - [Integration ChangeLogs](#integration-changelogs)
-    - [Critical](#critical)
+  - [Mobile App ChangeLog](#mobile-app-changelog)
+  - [SDK ChangeLog](#sdk-changelog)
+    - [Critical (must be updated)](#critical-must-be-updated)
     - [Optional (new features)](#optional-new-features)
-  - [Upgrade steps for NodeJS](#upgrade-steps-for-nodejs)
-  - [Upgrade steps for Python](#upgrade-steps-for-python)
+  - [Steps to upgrade a NodeJS integration](#steps-to-upgrade-a-nodejs-integration)
+  - [Steps to upgrade a Python integration](#steps-to-upgrade-a-python-integration)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -135,6 +135,6 @@ async function queryKycStatus({ kycRecord }) {
 }
 ```
 
-## Upgrade steps for Python
+## Steps to upgrade a Python integration
 
 [updating]
