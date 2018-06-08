@@ -193,19 +193,19 @@ Service side will need to give Blockpass team the list of required KYC fields th
 
 ## II. Certificate Format
 
-- Certificate is a digital document. Which signed by two organizations:
-  1. Service issued certificate
-  2. Blockpass
+- Certificate are digital documents, signed by two organizations:
+  1. Issuer: the Service issuing the certificate
+  2. Blockpass: countersigning the certificate
 
-- Certificate stored under [JSON-LD format 1.1](https://json-ld.org/spec/latest/json-ld/)
+- Certificate stored in [JSON-LD format 1.1](https://json-ld.org/spec/latest/json-ld/)
 - Certificate signing implementation follows [ld-signature](https://w3c-dvcg.github.io/ld-signatures/)`EcdsaKoblitzSignature2016` 
 - Certificate signature is using [ld-signature-chain](https://w3c-dvcg.github.io/ld-signatures/#signature-chains)
-- Certificate has 4 main parts:
-  1. Entity: Json object stores hash of identities fields
-  2. Organization: Metadata stores infomation about issuer
+- Certificate includes 4 main parts:
+  1. Entity: Json object storing hash of identities fields
+  2. Organization: Metadata storing infomation about issuer
   3. Claim: The content of the certificate
   4. signature: Signature of issuer and blockpass
-- `Claim._customFields`: This Contains the details of the certificate (ex: Onfido data integrity, ComplyAdvantage sanctions check)
+- `Claim._customFields`: This object contains the details of the certificate (ex: Onfido data integrity, ComplyAdvantage sanctions check)
 
 - Example Standard Certificate:
 
@@ -241,7 +241,7 @@ Service side will need to give Blockpass team the list of required KYC fields th
 
   "Claim": {
     "_customFields": {
-      // .... Custom fields
+      // .... Custom fields - Certificate result comes here
     },
     "issueDate": "2018-06-08T06:41:44.253Z",
     "reviewBody": "<Summary for certification Entity>"
@@ -488,7 +488,7 @@ Content-Type: image/svg+xml
 ------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ```
 
-### 3. Available Identities And Certificates:
+### 3. Available Identity fields And Certificates:
 
 Identities Slug:
 
@@ -526,22 +526,22 @@ Certificate Slug:
 
 | Name                        | Type          | Description |
 | ------------------------    | --------      | ----------- |
-| onfido                      | String        | Onfido certificate (old format)       |
-| onfido-service-cert         | String        | Onfido certificate (format standard)                |
-| complyadvantage-service-cert| String        | Onfido certificate (format standard)                   |
+| onfido                      | String        | Onfido certificate (deprecated)       |
+| onfido-service-cert         | String        | Onfido certificate (standard format)       |
+| complyadvantage-service-cert| String        | Onfido certificate (standard format)               |
 
 #### 3.1 onfido-service-cert (Version 1.2+)
 
-- This certificate contain [Standard Onfido Check](https://documentation.onfido.com/#identity-verification)
+- This certificate contains results from a [Standard Onfido Check](https://documentation.onfido.com/#identity-verification)
 
-- `Claim._customFields.result`: Onfido check result
+- `Claim._customFields.result`: Onfido summary result
 
 | Name  | Description |
 | ----  | ----------- |
-| clear | If all the reports contained in the check have clear as their results. |
-| consider | If some of the reports contained in the check have either `consider` or `unidentified` as their results.            |
+| clear | Data sent to Onfido are clear and match with other data. Passport seems to be valid and was not stolen. |
+| consider | Some verification results returned errors. Check details of results for more informations.   |
 
-- `Claim._customFields.sub_result`: Onfido check result
+- `Claim._customFields.sub_result`: Onfido detailled result
 
 | Name  | Description |
 | ----  | ----------- |
@@ -712,11 +712,11 @@ Example:
 
 [Todo] Update more detail
 
-#### 3.3 onfido (Before Version 1.2)
+#### 3.3 onfido (Before Version 1.2) [deprecated]
 
-- Certificate stored following format
+- Certificate is stored in the format below
 
-- Onfido standard check is same as [onfido-service-cert](#31-onfido-service-cert-version-12)
+- Onfido check results are similar to [onfido-service-cert](#31-onfido-service-cert-version-12)
 
 ``` javascript
 {
