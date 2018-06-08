@@ -14,35 +14,35 @@
 
 # Blockpass Mobile 1.2
 
-## Mobile App ChangeLogs
+## Mobile App ChangeLog
 
 - Certificate slug ‘onfido’ format deprecated
 - New format standard for certificate `onfido-service-cert` and `complyadvantage-service-cert` (and future certificates)
-- Update UI of service screens
-- Display BPID of current user for each service (local and  staging versions only). Click on BPID to copy to clipboard
+- Update UI of service screens to show fields rejections 
+- Display BPID of current user in each service screen (BPID is different for each service). Tap on BPID to copy to clipboard. (local and staging versions only)
 
 ![Debug](Services/img/1.2.bpid.png)
 
-- Display HTTP request error for service API (local and  staging versions only)
+- Display HTTP request error for service API (local and staging versions only)
 
 ![Debug](Services/img/1.2.error.png)
 
-## Integration ChangeLogs
+## SDK ChangeLog
 
-### Critical
+### Critical (must be updated)
 
 - add support for new format of certificate “onfido-service-cert”, “complyadvantage-service-cert”  (“onfido” certificate format is deprecated)
 
 ### Optional (new features)
 
 - Send push notifications to users via new endpoints
-- Reject user fields and add reason of rejection => allow user to re-upload data
+- Reject user fields and add reason of rejection => allow user to fix data and re-upload
 
-## Upgrade steps for NodeJS
+## Steps to upgrade a NodeJS integration
 
-- Server SDK Javascript and example available [link](https://github.com/blockpass-org/blockpass-serversdk)
+- Get the last version of the [Javascript Server SDK](https://github.com/blockpass-org/blockpass-serversdk) (example included)
 
-- **(Critical)** Change configuration allow `onfido-service-cert` and `complyadvantage-service-cert` recieved
+- **(Critical)** Change configuration to allow reception of new certificates `onfido-service-cert` and `complyadvantage-service-cert` 
 
 ``` javascript
 // old:
@@ -53,7 +53,7 @@
 
 ```
 
-- **(Optional)** Send push notification to user using [SendPushApi](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification)
+- **(Optional)** Send push notification to user using [SendPushApi](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification) endpoint
 
 ``` javascript
 
@@ -67,8 +67,8 @@ const response = await serverSdk.userNotify({
 
 const { bpToken } = response
 
-// SDK will check. if token expired. It will refresh new one
-// In that case. We update the kycRecord with new bpToken value
+// SDK will check if token expired and need to be refreshed
+// In that case, we update the kycRecord with new bpToken value
 if (bpToken != kycRecord.bpToken) {
     kycRecord.bpToken = bpToken
     await kycRecord.save()
@@ -76,14 +76,14 @@ if (bpToken != kycRecord.bpToken) {
 
 ```
 
-- **(Optional)** Return user-friendly identities status to mobile app
+- **(Optional)** Return user-friendly identity verification status to mobile app
 
-  - `received`: data recieved by service and under review
+  - `received`: data received by service and under review
   - `approved`: data fields approved by service
-  - `rejected`: data rejected by service. Please provide comments for this
-        => Mobile app will asking user to update
-  - `missing`: data fields missing - Uploading error
-        => Mobile app will asking user to re-upload
+  - `rejected`: data rejected by service. Dashboard operator can provide comment
+        => Mobile app will prompt user to update rejected fields
+  - `missing`: data fields missing - probably due to upload error
+        => Mobile app will prompt user to re-upload missing data
 
 ``` javascript
 

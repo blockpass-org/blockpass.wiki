@@ -514,7 +514,7 @@ Example:
     "address" : '{"address":"Oili","extraInfo":"Kos","city":"Oakbc","state":"CO","postalCode":"99999","country":"United States"}',
     "dob" : "05/24/2005",
     "email" : "hutbs@os.ks",
-    "fristName" : "Pop",
+    "firstName" : "Pop",
     "lastName" : "Eye",
     "passport" : "5af16a902b6aac0011574937",
     "phone" : "3686656494",
