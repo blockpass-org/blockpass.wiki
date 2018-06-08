@@ -18,10 +18,10 @@
 - [III. MobileApp Data Exchange:](#iii-mobileapp-data-exchange)
   - [1. KycRecordStatus:](#1-kycrecordstatus)
   - [2. Multipart-UploadData](#2-multipart-uploaddata)
-  - [3. Available Identities And Certificates:](#3-available-identities-and-certificates)
+  - [3. Available Identity fields And Certificates:](#3-available-identity-fields-and-certificates)
     - [3.1 onfido-service-cert (Version 1.2+)](#31-onfido-service-cert-version-12)
     - [3.2 complyadvantage-service-cert (Version 1.2+)](#32-complyadvantage-service-cert-version-12)
-    - [3.3 onfido (Before Version 1.2)](#33-onfido-before-version-12)
+    - [3.3 onfido (Before Version 1.2) [deprecated]](#33-onfido-before-version-12-deprecated)
   - [4. Mobile App <-> Service SSO sequence diagram](#4-mobile-app---service-sso-sequence-diagram)
   - [5. Mobile App <-> Service Register sequence diagram](#5-mobile-app---service-register-sequence-diagram)
 

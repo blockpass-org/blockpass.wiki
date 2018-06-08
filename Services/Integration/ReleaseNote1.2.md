@@ -1,3 +1,17 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**
+
+- [Blockpass Mobile 1.2](#blockpass-mobile-12)
+  - [Mobile App ChangeLogs](#mobile-app-changelogs)
+  - [Integration ChangeLogs](#integration-changelogs)
+    - [Critical](#critical)
+    - [Optional (new features)](#optional-new-features)
+  - [Upgrade steps for NodeJS](#upgrade-steps-for-nodejs)
+  - [Upgrade steps for Python](#upgrade-steps-for-python)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Blockpass Mobile 1.2
 
 ## Mobile App ChangeLogs
@@ -24,4 +38,88 @@
 - Send push notifications to users via new endpoints
 - Reject user fields and add reason of rejection => allow user to re-upload data
 
+## Upgrade steps for NodeJS
 
+- Server SDK Javascript and example available [link](https://github.com/blockpass-org/blockpass-serversdk)
+
+- **(Critical)** Change configuration allow `onfido-service-cert` and `complyadvantage-service-cert` recieved
+
+``` javascript
+// old:
+    OPTIONAL_CERTS: ['onfido']
+
+// new:
+    OPTIONAL_CERTS: ['onfido', "onfido-service-cert", "complyadvantage-service-cert"]
+
+```
+
+- **(Optional)** Send push notification to user using [SendPushApi](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification)
+
+``` javascript
+
+//...
+
+const response = await serverSdk.userNotify({
+    title,
+    message,
+    bpToken: kycRecord.bpToken
+})
+
+const { bpToken } = response
+
+// SDK will check. if token expired. It will refresh new one
+// In that case. We update the kycRecord with new bpToken value
+if (bpToken != kycRecord.bpToken) {
+    kycRecord.bpToken = bpToken
+    await kycRecord.save()
+}
+
+```
+
+- **(Optional)** Return user-friendly identities status to mobile app
+
+  - `received`: data recieved by service and under review
+  - `approved`: data fields approved by service
+  - `rejected`: data rejected by service. Please provide comments for this
+        => Mobile app will asking user to update
+  - `missing`: data fields missing - Uploading error
+        => Mobile app will asking user to re-upload
+
+``` javascript
+
+//...
+async function queryKycStatus({ kycRecord }) {
+    const { status, identities, certs } = kycRecord
+
+    const identities_status = Object.keys(identities).map((key) => {
+        const itm = identities[key]
+        const { slug, status, comment } = itm;
+        return {
+            slug,
+            status,
+            comment
+        }
+    })
+
+    const certs_status = Object.keys(certs).map((key) => {
+        const itm = certs[key]
+        const { slug, status } = itm;
+        return {
+            slug,
+            status
+        }
+    })
+
+    return {
+        status,
+        message: 'This process usually take 2 working days',
+        createdDate: new Date(),
+        identities: identities_status,
+        certificates: certs_status
+    }
+}
+```
+
+## Upgrade steps for Python
+
+[updating]
