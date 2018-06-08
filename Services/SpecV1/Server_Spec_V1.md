@@ -9,7 +9,9 @@
   - [2. Refresh AccessToken](#2-refresh-accesstoken)
   - [3. Query BlockpassProfile](#3-query-blockpassprofile)
   - [4. Single Sign on Complete](#4-single-sign-on-complete)
-- [II. Service Endpoints](#ii-service-endpoints)
+  - [4. Send user online push-notification](#4-send-user-online-push-notification)
+- [II. Certificate Format](#ii-certificate-format)
+- [III. Service Endpoints](#iii-service-endpoints)
   - [1. /status](#1-status)
   - [2. /register and /login](#2-register-and-login)
   - [3. /uploadData:](#3-uploaddata)
@@ -17,6 +19,9 @@
   - [1. KycRecordStatus:](#1-kycrecordstatus)
   - [2. Multipart-UploadData](#2-multipart-uploaddata)
   - [3. Available Identities And Certificates:](#3-available-identities-and-certificates)
+- [3.1 onfido-service-cert (Version 1.2+)](#31-onfido-service-cert-version-12)
+- [3.2 complyadvantage-service-cert (Version 1.2+)](#32-complyadvantage-service-cert-version-12)
+- [3.3 onfido (Before Version 1.2)](#33-onfido-before-version-12)
   - [4. Mobile App <-> Service SSO sequence diagram](#4-mobile-app---service-sso-sequence-diagram)
   - [5. Mobile App <-> Service Register sequence diagram](#5-mobile-app---service-register-sequence-diagram)
 
@@ -149,7 +154,122 @@ Service side will need to give Blockpass team the list of required KYC fields th
 }
 ```
 
-## II. Service Endpoints
+### 4. Send user online push-notification
+
+**Purpose**:
+* Service use this endpoint to send Online push notification (PN) to user
+
+**Endpoint**: `/api/v0.3/certificate_new/feedBack`
+
+**Method**: POST
+
+**Header**:
+* Content-Type: application/json
+* Authorization: `BlockpassToken.access_token`
+
+**Body(json)**:
+
+* noti.type: should be 'info' (reserved for future use)
+* noty.title: Title of PN message
+* noty.mssg: Body of PN message
+
+``` javascript
+{
+  noti: {
+    type: 'info',
+    title,
+    mssg: msg
+  }
+}
+```
+
+**Response**:
+* (JSON):
+``` javascript
+{
+    "status" : "success",          // BlockpassProfileId
+}
+```
+
+## II. Certificate Format
+
+- Certificate is a digital document. Which signed by two organizations:
+  1. Service issued certificate
+  2. Blockpass
+
+- Certificate stored under [JSON-LD format 1.1](https://json-ld.org/spec/latest/json-ld/)
+- Certificate signing implementation follows [ld-signature](https://w3c-dvcg.github.io/ld-signatures/)`EcdsaKoblitzSignature2016` 
+- Certificate signature is using [ld-signature-chain](https://w3c-dvcg.github.io/ld-signatures/#signature-chains)
+- Certificate has 4 main parts:
+  1. Entity: Json object stores hash of identities fields
+  2. Organization: Metadata stores infomation about issuer
+  3. Claim: The content of the certificate
+  4. signature: Signature of issuer and blockpass
+- `Claim._customFields`: This Contains the details of the certificate (ex: Onfido data integrity, ComplyAdvantage sanctions check)
+
+- Example Standard Certificate:
+
+``` javascript
+{
+
+  // Json-Ld context
+  "@context": [
+    {
+      "@version": 1.1
+    },
+    "https://sandbox-api.blockpass.org/api/schema/complyadvantage-service-cert",
+    "https://w3id.org/security/v2"
+  ],
+
+  // EcdsaKoblitzSignature2016
+  "signature": [
+    {
+      "signatureValue": "....",
+      "creator": "/b56.....c522d",
+      "created": "2018-06-08T06:41:44Z",
+      "type": "EcdsaKoblitzSignature2016"
+    },
+    {
+      "signatureValue": ".....",
+      "nonce": "sandbox@0.0.1,rinkeby:0x000",
+      "creator": "/898....19fd",
+      "created": "2018-06-08T06:41:50Z",
+      "type": "EcdsaKoblitzSignature2016"
+    }
+  ],
+
+
+  "Claim": {
+    "_customFields": {
+      // .... Custom fields
+    },
+    "issueDate": "2018-06-08T06:41:44.253Z",
+    "reviewBody": "<Summary for certification Entity>"
+  },
+
+  // Services meta data
+  // Following schema. http://schema.org/Organization
+  "Organization": {
+    "url": "https://...",
+    "logo": "https://.../logo.jpg",
+    "legalName": "...",
+    "identifier": "<client_id>"
+  },
+
+  // Entity fields & hash
+  "Entity": {
+    "rootHash": "e3b0.....855",
+    "dob": "3106.....822a1",
+    "givenName": "483.....89b7",
+    "familyName": "b0b.....7082",
+    "type": "person"
+  }
+}
+```
+
+
+
+## III. Service Endpoints
 
 ### 1. /status
 **Purpose**: 
@@ -370,7 +490,6 @@ Content-Type: image/svg+xml
 
 ### 3. Available Identities And Certificates:
 
-
 Identities Slug:
 
 | Name              | Type          | Description |
@@ -386,6 +505,7 @@ Identities Slug:
 | address           | Json String   | Address     |
 
 Example:
+
 ``` javascript
 {
     "identities" : {
@@ -404,193 +524,61 @@ Example:
 
 Certificate Slug:
 
-| Name              | Type          | Description |
-| --------          | --------      | ----------- |
-| onfido            | String        | Onfido certificate       |
+| Name                        | Type          | Description |
+| ------------------------    | --------      | ----------- |
+| onfido                      | String        | Onfido certificate (old format)       |
+| onfido-service-cert         | String        | Onfido certificate (format standard)                |
+| complyadvantage-service-cert| String        | Onfido certificate (format standard)                   |
 
+## 3.1 onfido-service-cert (Version 1.2+)
 
-Example: 
-``` javascript 
+- This certificate contain [Standard Onfido Check](https://documentation.onfido.com/#identity-verification)
+
+- `Claim._customFields.result`: Onfido check result
+
+| Name  | Description |
+| ----  | ----------- |
+| clear | If all the reports contained in the check have clear as their results. |
+| consider | If some of the reports contained in the check have either `consider` or `unidentified` as their results.            |
+
+- `Claim._customFields.sub_result`: Onfido check result
+
+| Name  | Description |
+| ----  | ----------- |
+| clear | If all underlying verifications pass, the overall sub result will be clear |
+| rejected | If the report has returned information where the check cannot be processed further (poor quality image or an unsupported document).            |
+| suspected | If the document that is analysed is suspected to be fraudulent.            |
+| caution | If any other underlying verifications fail but they don’t necessarily point to a fraudulent document (such as the name provided by the applicant doesn’t match the one on the document)            |
+
+Example:
+
+``` javascript
 {
-  "@context": {
-    "schema": "http://blockpass.org/api/",
-    "given_name": "schema:given_name",
-    "family_name": "schema:family_name",
-    "address": "schema:address",
-    "dob": "schema:dob",
-    "phone": "schema:phone",
-    "passport": "schema:passport",
-    "selfie": "schema:selfie",
-    "proof_of_address": "schema:proof_of_address"
-  },
-  "@did": "bp:5af137ed2ade3e29b62bb75a",
-  "@type": "Person",
-  "service": {
-    "name": "Onfido",
-    "logo": "/api/private/image/onfido_cert_logo.png",
-    "thumbnail": "/api/private/image/onfido_cert_thumbnail.png"
-  },
-  "given_name": "a4653401c07a2c7fa5380cb31cc306357c57d06094c6c61b88a7e100915c98ff",
-  "family_name": "e6c371d9a774ae850330032a2ea778404e3ca0c3482133d680df183599e1955d",
-  "address": "4c54f7acf3fd435c112738837bd289b14616dc089d380a2be8bf020c97c27751",
-  "dob": "ef5bb9fb03da52cc0ff2917a520caf8e8d161b27fa3d0dd9ca9c942c347cee8f",
-  "phone": "d64cec9375d622a6cbd771cc5b691b36e4a9ce33e98e8157c9c42202b3156751",
-  "passport": "a8f06e0a2472132feddc68c42bbe3a508abd91c59d10e03652e43eeef81b3a15",
-  "selfie": "3e24fd057965e3e32d733cf240b777cd3cc617560eebaf3d4402dbdb78a97829",
-  "proof_of_address": "187db1114251f0842e9a587dd2d879afd165fde10f9c66ad595ae7ef1c93e983",
-  "onfido_report": {
-    "result": "clear",
-    "breakdown": {
-      "visual_authenticity": {
-        "result": "clear",
-        "breakdown": {
-          "other": {
-            "result": "clear"
-          },
-          "face_detection": {
-            "result": "clear"
-          }
-        }
-      },
-      "data_consistency": {
-        "result": "clear",
-        "breakdown": {
-          "document_type": {
-            "result": "clear"
-          },
-          "nationality": {
-            "result": "clear"
-          },
-          "date_of_expiry": {
-            "result": "clear"
-          },
-          "date_of_birth": {
-            "result": "clear"
-          },
-          "document_numbers": {
-            "result": "clear"
-          },
-          "gender": {
-            "result": "clear"
-          },
-          "last_name": {
-            "result": "clear"
-          },
-          "first_name": {
-            "result": "clear"
-          },
-          "issuing_country": {
-            "result": "clear"
-          }
-        }
-      },
-      "image_integrity": {
-        "result": "clear",
-        "breakdown": {
-          "image_quality": {
-            "result": "clear"
-          },
-          "supported_document": {
-            "result": "clear"
-          }
-        }
-      },
-      "police_record": {
-        "result": "clear"
-      },
-      "data_validation": {
-        "result": "clear",
-        "breakdown": {
-          "expiry_date": {
-            "result": "clear"
-          },
-          "date_of_birth": {
-            "result": "clear"
-          },
-          "document_expiration": {
-            "result": "clear"
-          },
-          "document_numbers": {
-            "result": "clear"
-          },
-          "gender": {
-            "result": "clear"
-          },
-          "mrz": {
-            "result": "clear"
-          }
-        }
-      },
-      "data_comparison": {
-        "result": "clear",
-        "breakdown": {
-          "document_type": {
-            "result": "clear"
-          },
-          "date_of_expiry": {
-            "result": "clear"
-          },
-          "date_of_birth": {
-            "result": "clear"
-          },
-          "document_numbers": {
-            "result": "clear"
-          },
-          "gender": {
-            "result": "clear"
-          },
-          "last_name": {
-            "result": "clear"
-          },
-          "first_name": {
-            "result": "clear"
-          },
-          "issuing_country": {
-            "result": "clear"
-          }
-        }
-      }
-    },
-    "variant": "standard",
-    "created_at": "2018-05-08T05:38:40Z",
-    "name": "document",
-    "sub_result": "clear",
-    "status": "complete"
-  },
-  "email": "7ab73c2ad216c880251179650d13ba6b063cd19bcdd564e9b05b2d5d3947ee35",
-  "_id": "bp:5af137ed2ade3e29b62bb75a",
-  "raw": {
-    "@context": {
-      "schema": "http://blockpass.org/api/",
-      "given_name": "schema:given_name",
-      "family_name": "schema:family_name",
-      "address": "schema:address",
-      "dob": "schema:dob",
-      "phone": "schema:phone",
-      "passport": "schema:passport",
-      "selfie": "schema:selfie",
-      "proof_of_address": "schema:proof_of_address"
-    },
-    "@did": "bp:5af137ed2ade3e29b62bb75a",
-    "@type": "Person",
-    "service": {
-      "name": "Onfido",
-      "logo": "/api/private/image/onfido_cert_logo.png",
-      "thumbnail": "/api/private/image/onfido_cert_thumbnail.png"
-    },
-    "given_name": "a4653401c07a2c7fa5380cb31cc306357c57d06094c6c61b88a7e100915c98ff",
-    "family_name": "e6c371d9a774ae850330032a2ea778404e3ca0c3482133d680df183599e1955d",
-    "address": "4c54f7acf3fd435c112738837bd289b14616dc089d380a2be8bf020c97c27751",
-    "dob": "ef5bb9fb03da52cc0ff2917a520caf8e8d161b27fa3d0dd9ca9c942c347cee8f",
-    "phone": "d64cec9375d622a6cbd771cc5b691b36e4a9ce33e98e8157c9c42202b3156751",
-    "passport": "a8f06e0a2472132feddc68c42bbe3a508abd91c59d10e03652e43eeef81b3a15",
-    "selfie": "3e24fd057965e3e32d733cf240b777cd3cc617560eebaf3d4402dbdb78a97829",
-    "proof_of_address": "187db1114251f0842e9a587dd2d879afd165fde10f9c66ad595ae7ef1c93e983",
-    "onfido_report": {
-      "result": "clear",
+  "signature": [
+    {
+      ....
+    }
+  ],
+  "Claim": {
+    "_customFields": {
+
+      // Breakdown for Onfido check
       "breakdown": {
+        "police_record": {
+          "result": "clear"
+        },
+        "image_integrity": {
+          "breakdown": {
+            "supported_document": {
+              "result": "clear"
+            },
+            "image_quality": {
+              "result": "clear"
+            }
+          },
+          "result": "clear"
+        },
         "visual_authenticity": {
-          "result": "clear",
           "breakdown": {
             "other": {
               "result": "clear"
@@ -598,81 +586,53 @@ Example:
             "face_detection": {
               "result": "clear"
             }
-          }
+          },
+          "result": "clear"
         },
-        "data_consistency": {
-          "result": "clear",
+        "data_validation": {
           "breakdown": {
-            "document_type": {
-              "result": "clear"
-            },
-            "nationality": {
-              "result": "clear"
-            },
-            "date_of_expiry": {
-              "result": "clear"
-            },
-            "date_of_birth": {
-              "result": "clear"
-            },
-            "document_numbers": {
+            "mrz": {
               "result": "clear"
             },
             "gender": {
               "result": "clear"
             },
-            "last_name": {
-              "result": "clear"
-            },
-            "first_name": {
-              "result": "clear"
-            },
-            "issuing_country": {
-              "result": "clear"
-            }
-          }
-        },
-        "image_integrity": {
-          "result": "clear",
-          "breakdown": {
-            "image_quality": {
-              "result": "clear"
-            },
-            "supported_document": {
-              "result": "clear"
-            }
-          }
-        },
-        "police_record": {
-          "result": "clear"
-        },
-        "data_validation": {
-          "result": "clear",
-          "breakdown": {
             "expiry_date": {
               "result": "clear"
             },
-            "date_of_birth": {
+            "document_numbers": {
               "result": "clear"
             },
             "document_expiration": {
               "result": "clear"
             },
-            "document_numbers": {
+            "date_of_birth": {
+              "result": "clear"
+            }
+          },
+          "result": "clear"
+        },
+        "data_consistency": {
+          "breakdown": {
+            "nationality": {
+              "result": "clear"
+            },
+            "last_name": {
+              "result": "clear"
+            },
+            "issuing_country": {
               "result": "clear"
             },
             "gender": {
               "result": "clear"
             },
-            "mrz": {
+            "first_name": {
               "result": "clear"
-            }
-          }
-        },
-        "data_comparison": {
-          "result": "clear",
-          "breakdown": {
+            },
             "document_type": {
+              "result": "clear"
+            },
+            "document_numbers": {
               "result": "clear"
             },
             "date_of_expiry": {
@@ -680,36 +640,117 @@ Example:
             },
             "date_of_birth": {
               "result": "clear"
+            }
+          },
+          "result": "clear"
+        },
+        "data_comparison": {
+          "breakdown": {
+            "last_name": {
+              "result": "clear"
             },
-            "document_numbers": {
+            "issuing_country": {
               "result": "clear"
             },
             "gender": {
               "result": "clear"
             },
-            "last_name": {
-              "result": "clear"
-            },
             "first_name": {
               "result": "clear"
             },
-            "issuing_country": {
+            "document_type": {
+              "result": "clear"
+            },
+            "document_numbers": {
+              "result": "clear"
+            },
+            "date_of_expiry": {
+              "result": "clear"
+            },
+            "date_of_birth": {
               "result": "clear"
             }
-          }
+          },
+          "result": "clear"
         }
       },
       "variant": "standard",
-      "created_at": "2018-05-08T05:38:40Z",
-      "name": "document",
       "sub_result": "clear",
-      "status": "complete"
+      "status": "complete",
+      "result": "clear"
     },
-    "email": "7ab73c2ad216c880251179650d13ba6b063cd19bcdd564e9b05b2d5d3947ee35"
+    "issueDate": "2018-06-08T06:44:00.387Z",
+    "reviewBody": "clear"
   },
-  "addedToProfileTime": 1525760218959
+  "Organization": {
+    "url": "https://onfido.com/",
+    "logo": "https://asia-api.blockpass.org/api/private/image/onfido_cert_thumbnail.png",
+    "legalName": "Onfido",
+    "identifier": "onfido_service"
+  },
+  "Entity": {
+    "rootHash": "...",
+    "passport": "...",
+    "address": "...",
+    "phone": "...",
+    "dob": "...",
+    "givenName": "...",
+    "familyName": "...",
+    "type": "person"
+  },
+  "@context": [
+    {
+      "@version": 1.1
+    },
+    "https://sandbox-api.blockpass.org/api/schema/onfido-service-cert",
+    "https://w3id.org/security/v2"
+  ]
 }
 ```
+
+## 3.2 complyadvantage-service-cert (Version 1.2+)
+
+[Todo] Update more detail
+
+
+## 3.3 onfido (Before Version 1.2)
+
+- Certificate stored following format
+
+- Onfido standard check is same as [onfido-service-cert](#31-onfido-service-cert-version-12)
+
+``` javascript
+{
+  "@context": {
+    //...
+  },
+  "@type": "Person",
+  "@did": "bp:5b1a24c105484f3f2165e9e5",
+
+  // Service info
+  "service": {
+    "name": "Onfido",
+    "logo": "/api/private/image/onfido_cert_logo.png",
+    "thumbnail": "/api/private/image/onfido_cert_thumbnail.png"
+  },
+
+  // Hash of data fields
+  "given_name": "b0b...082",
+  "family_name": "483...9b7",
+  "address": "94c...f90",
+  "dob": "310...2a1",
+  "phone": "94a...52f",
+  "passport": "ec4...6ee",
+  "selfie": "57a...860",
+  "proof_of_address": "804...213",
+
+  // Onfido standard check report
+  "onfido_report": {
+    //.....
+  }
+}
+```
+
 
 ### 4. Mobile App <-> Service SSO sequence diagram
 
