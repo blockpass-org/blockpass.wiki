@@ -137,4 +137,104 @@ async function queryKycStatus({ kycRecord }) {
 
 ## Steps to upgrade a Python integration
 
-[updating]
+- Get the last version of the [service-auth-example-python](https://github.com/blockpass-org/service-auth-example-python)
+
+- **(Critical)** Change configuration to allow reception of new certificates
+
+``` python
+
+# ------------------------
+# kyc_record_model.py
+# ------------------------
+
+#   Enable new certificates
+@staticmethod
+    def niceToHaveCertificates():
+        return ['onfido', 'onfido-service-cert', 'complyadvantage-service-cert']
+
+#   Return status for two new certificate
+def generateCertificateStatus(self):
+        res = []
+
+        if self.onfido != None:
+            res.append({
+                    'slug': 'onfido'
+            })
+        else:
+            res.append({
+                    'slug': 'onfido',
+                    'status': 'missing'
+            })
+
+        if self.onfido_service_cert != None:
+            res.append({
+                    'slug': 'onfido-service-cert'
+            })
+        else:
+            res.append({
+                    'slug': 'onfido-service-cert',
+                    'status': 'missing'
+            })
+
+        if self.complyadvantage_service_cert != None:
+            res.append({
+                    'slug': 'complyadvantage-service-cert'
+            })
+        else:
+            res.append({
+                    'slug': 'complyadvantage-service-cert',
+                    'status': 'missing'
+            })
+
+        return res
+
+# ------------------------
+# blockpass_handler.py
+# ------------------------
+
+@staticmethod
+def upload(endpoint):
+    # ....
+
+    # recieved two new certificate from client
+    onfido_service_cert = fields.get('[cer]onfido-service-cert')
+    complyadvantage_service_cert = fields.get('[cer]complyadvantage-service-cert')
+
+```
+
+- **(Optional)** Send push notification to user using [SendPushAPI](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification) endpoint
+
+``` python
+
+# ------------------------
+# blockpass_handler.py
+# ------------------------
+
+# We should store bpToken to our database
+
+# store this for further query if need
+record.bpToken = bp_user_access_token
+record.bpRefreshToken = bp_user_refresh_token
+# time token expired at
+now = datetime.datetime.now()
+record.bpExpiredAt = now + datetime.timedelta(milliseconds = bp_user_access_token_expires_in)
+  
+
+# ------------------------
+# blockpass_http.py
+# ------------------------
+
+# Send PN to user
+@staticmethod
+def sendPN(user_access_token, title, message):
+    #....
+    # checking if accessToken expired (now > record.bpExpiredAt)
+    user_access_token = refreshBlockpassToken(...)
+
+    # send pn to client
+
+@staticmethod
+def refreshBlockpassToken(user_access_token, refresh_token, client_secret):
+    #.....
+
+```
