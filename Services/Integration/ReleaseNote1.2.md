@@ -16,16 +16,31 @@
 
 ## Mobile App ChangeLog
 
-- Certificate slug ‘onfido’ format deprecated
-- New format standard for certificate `onfido-service-cert` and `complyadvantage-service-cert` (and future certificates)
-- Update UI of service screens to show fields rejections 
-- Display BPID of current user in each service screen (BPID is different for each service). Tap on BPID to copy to clipboard. (local and staging versions only)
+- Certificate slug ‘onfido’ format `deprecated`
 
-![Debug](Services/img/1.2.bpid.png)
+- New format standard for certificate `onfido-service-cert` and `complyadvantage-service-cert` (and future certificates)
+
+- Update UI of service screens
+
+    - User profile under review by service
+
+        ![User profile under review by service](Services/img/inreview.png)
+
+    - Some identity fields user should correct
+
+        ![Some identity fields user should correct](Services/img/rejected.png)
+
+    - Kyc process completed
+
+        ![Kyc process completed](Services/img/approve.png)
+
+- Display BPID of current user for each service (local and  staging versions only). Click on BPID to copy to clipboard
+
+    ![Debug](Services/img/1.2.bpid.png)
 
 - Display HTTP request error for service API (local and staging versions only)
 
-![Debug](Services/img/1.2.error.png)
+    ![Debug](Services/img/1.2.error.png)
 
 ## SDK ChangeLog
 
@@ -42,7 +57,7 @@
 
 - Get the last version of the [Javascript Server SDK](https://github.com/blockpass-org/blockpass-serversdk) (example included)
 
-- **(Critical)** Change configuration to allow reception of new certificates `onfido-service-cert` and `complyadvantage-service-cert` 
+- **(Critical)** Change configuration to allow reception of new certificates [onfido-service-cert]((https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#31-onfido-service-cert-version-12)) and [complyadvantage-service-cert](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#32-complyadvantage-service-cert-version-12)
 
 ``` javascript
 // old:
@@ -53,7 +68,7 @@
 
 ```
 
-- **(Optional)** Send push notification to user using [SendPushApi](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification) endpoint
+- **(Optional)** Send push notification to user using [SendPushAPI](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-send-user-online-push-notification) endpoint
 
 ``` javascript
 
@@ -76,7 +91,7 @@ if (bpToken != kycRecord.bpToken) {
 
 ```
 
-- **(Optional)** Return user-friendly identity verification status to mobile app
+- **(Optional)** Return user-friendly identity verification status to mobile app. [More details](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#1-kycrecordstatus)
 
   - `received`: data received by service and under review
   - `approved`: data fields approved by service
