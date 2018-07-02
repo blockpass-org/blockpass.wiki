@@ -26,6 +26,8 @@
 {"address":"Street","extraInfo":"Addition info","city":"City","state":"AL","postalCode":"700000","country":"USA"}
 ```
 - Changes in `phone` KYC field: phone number will be sent along with the country codes that the number belongs to.
+[moreinfo](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#312-phone-json-format-v13)
+
 ```js
 // [old format]: string containing phone number
 3686656494
