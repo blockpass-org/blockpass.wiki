@@ -15,11 +15,14 @@
   - [1. /status](#1-status)
   - [2. /register and /login](#2-register-and-login)
   - [3. /uploadData:](#3-uploaddata)
+  - [4. /resubmit:](#4-resubmit)
 - [III. MobileApp Data Exchange:](#iii-mobileapp-data-exchange)
   - [1. KycRecordStatus:](#1-kycrecordstatus)
   - [2. Multipart-UploadData](#2-multipart-uploaddata)
   - [3. Available Identity fields And Certificates:](#3-available-identity-fields-and-certificates)
     - [3.1 Identities Slug](#31-identities-slug)
+    - [3.1.1 Address Json format (V1.3+)](#311-address-json-format-v13)
+    - [3.1.2 Phone Json format (V1.3+)](#312-phone-json-format-v13)
     - [3.2 Certificate Slug](#32-certificate-slug)
     - [3.3 onfido-service-cert (Version 1.2+)](#33-onfido-service-cert-version-12)
     - [3.4 complyadvantage-service-cert (Version 1.2+)](#34-complyadvantage-service-cert-version-12)
@@ -312,6 +315,7 @@ Example:
 {
     status: 'waiting|inreview|approved',
     message: 'summary text',
+    allowResubmit: true,
     identities: [
         {slug: 'phone', status:'received|rejected| approved|missing'},
         {slug: 'email', status:'received|rejected| approved|missing'}
@@ -390,7 +394,37 @@ Example:
 2. Consume User raw-data 
 3. Generate SSOPayload and forward to [Single Sign on Complete](#single-sign-on-complete) (optional if sessionCode existed from uploadData session - redirect from `/login` )
 
+### 4. /resubmit:
+**Purpose**:
+* Mobile app(1.3+) detect user identities change / missing (compare with latest data submited to service). If any change detected. Button *ReSubmit* will show allow user update those changes to services
 
+**Method**: POST
+
+**Header**:
+* Content-Type: application/json
+
+**Body(json)**:
+* code: `auth code`
+* fieldList: [string]. List of identities changed
+* certList: [string]. List of certificate changed
+
+**Response(json)**:
+``` javascript
+{
+    nextAction: 'upload',
+    accessToken: '...', // one-time password for update data
+    requiredFields: ['phone', 'email'],
+    certs: ['onfido']
+}
+```
+
+**Suggested Flow**: 
+1. [Handshake](#1-handshake) using Mobile's `auth code` -> **BlockpassToken**
+2. [Query BlockpassProfile](#3-query-blockpassprofile) -> Get **BlockpassProfileId** 
+3. Check current KycStatus dose it allow user reSubmit data ( if not return `nextAction: 'none'`)
+4. Generate submit data session:  
+    * accessToken: one-time password for next `uploadData` session 
+    * requiredFields, certs: List of fields and certificate Service want consumed from user
 
 
 ## III. MobileApp Data Exchange:
@@ -405,6 +439,7 @@ Object stored kycRecord status following Mobile App format
     status: 'notFound|waiting|inreview|approved',
     message: 'text summary current status',
     createdDate: 'DateTime KycRecord created',
+    allowResubmit: true,
     identities: [
         {
             slug: 'slug name',
@@ -424,6 +459,12 @@ Object stored kycRecord status following Mobile App format
 }
 ```
 
+`allowResubmit` (V1.3+): 
+
+| Status   | Descripton                                    |
+| -------- | --------------------------------------------- |
+| True     | Mobile app will show Resubmit button if any identities / certificate change detected |
+| False    | 'Resubmit button now showed'. (Ex: during KYC profile underReview / approved )       |
 
 `KycRecordStatus.status` tables: 
 
@@ -511,18 +552,42 @@ Example:
 ``` javascript
 {
     "identities" : {
-    "address" : '{"address":"Oili","extraInfo":"Kos","city":"Oakbc","state":"CO","postalCode":"99999","country":"United States"}',
+    "address" : '{"address":"Street","extraInfo":"Addition info","city":"City","state":"AL","postalCode":"700000","country":"USA"}',
     "dob" : "05/24/2005",
     "email" : "hutbs@os.ks",
     "firstName" : "Pop",
     "lastName" : "Eye",
     "passport" : "5af16a902b6aac0011574937",
-    "phone" : "3686656494",
+    "phone" : '{"countryCode":"VNM","countryCode2":"vn","phoneNumber":"+84987543212","number":"987543212"}',
     "picture" : "....",
     "proofOfAddress" : "....."
     }
 }
 ```
+
+#### 3.1.1 Address Json format (V1.3+)
+
+| Name              | Type          | Description    |
+| --------          | --------      | -----------    |
+| address           | String        | Address line 1 |
+| extraInfo         | String        | Additional info about user address |
+| city              | String        | City info |
+| state (optional)  | String        | State (depend on country) |
+| postalCode        | String        | Postal code |
+| country           | String        | ISO(3 letter) country code |
+
+Ref:
+
+- Country code list: [https://countrycode.org/](https://countrycode.org/)
+
+#### 3.1.2 Phone Json format (V1.3+)
+
+| Name              | Type          | Description    |
+| --------          | --------      | -----------    |
+| phoneNumber       | String        | Phone number with country code prefix (`+<code><number>`) |
+| number            | String        | Phone number without country code prefix |
+| countryCode2      | String        | ISO(2 letter) country code |
+| countryCode       | String        | ISO(3 letter) country code |
 
 #### 3.2 Certificate Slug
 
