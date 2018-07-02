@@ -54,7 +54,7 @@
 
 ### Endpoint /resubmit (new features)
 
-Mobile App version 1.3 auto detects changes / missing in User identity fields and show a *Resubmit* button to allow user update those changes to Services. In order to enable this features. On server side it should:
+Mobile App version 1.3 auto detects changes in User identity fields and show a *Resubmit* button that let user update those changes to Services. In order to enable this features. On server side it should:
 - Add a new endpoint `/status`.
 - Introduce new flag `allowResubmit`. Service can return `false` OR not return this field at all (If Service doesn't care about changes in user data).
 - More detail for [/resubmit](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-resubmit)
