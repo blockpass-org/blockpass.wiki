@@ -21,6 +21,7 @@
 ```js  
 // [old format]: JSON string
 {"address":"Oili","extraInfo":"Kos","city":"Oakbc","state":"CO","postalCode":"99999","country":"United States"}
+
 // [new format]: JSON string 
 {"address":"Street","extraInfo":"Addition info","city":"City","state":"AL","postalCode":"700000","country":"USA"}
 ```
@@ -28,6 +29,7 @@
 ```js
 // [old format]: string containing phone number
 3686656494
+
 // [new format]: JSON string containing phone number data
 {"countryCode":"VNM","countryCode2":"vn","phoneNumber":"+84987543212","number":"987543212"}
 ```
@@ -54,7 +56,7 @@ Mobile App version 1.3 detecting user identities change or missing. And show *Re
 
 - More detail for [/resubmit](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-resubmit)
 
-- /status. Introduce new flag `allowResubmit:true`. Service can return false OR don't return this field. If don't mind about user 's data change
+- Endpoint `/status`. Introduce new flag `allowResubmit`. Service can return false OR don't return this field. If don't mind about user 's data change
 
 ### Steps to upgrade a NodeJS integration
 
