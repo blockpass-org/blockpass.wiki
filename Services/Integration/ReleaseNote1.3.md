@@ -1,11 +1,24 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [ReleaseNote1.3](#releasenote13)
+  - [Blockpass Mobile 1.3](#blockpass-mobile-13)
+    - [Mobile App changelog](#mobile-app-changelog)
+  - [SDK changelog](#sdk-changelog)
+    - [Endpoint /resubmit (new features)](#endpoint-resubmit-new-features)
+    - [Steps to upgrade a NodeJS integration](#steps-to-upgrade-a-nodejs-integration)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # ReleaseNote1.3
 
 ## Blockpass Mobile 1.3
 
 ### Mobile App changelog
 
-- Changes in `country` KYC field: change from using country name to 3-letters country code.
-```js
+- Changes in `country` KYC field: change from using country name to 3-letters country code. [moreinfo](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#311-address-json-format-v13)
+```js  
 // [old format]: JSON string
 {"address":"Oili","extraInfo":"Kos","city":"Oakbc","state":"CO","postalCode":"99999","country":"United States"}
 // [new format]: JSON string 
@@ -29,4 +42,39 @@
 <img src="Services/img/1.3.new_phone_ui.jpg" alt="KYC Phone screen is improved for better UX" width="320"/>
 <img src="Services/img/1.3.new_phone_ui_2.jpg" alt="KYC Phone screen is improved for better UX" width="320"/>
 
-### SDK changelog
+    - Resubmit data to service
+<img src="Services/img/1.3.service_resubmit.jpg.jpg" alt="Resubmit data to service" width="320"/>
+
+
+## SDK changelog
+
+### Endpoint /resubmit (new features)
+
+Mobile App version 1.3 detecting user identities change or missing. And show *Resubmit* button allow user update those change to services. In order to enable this features. On server side we should:
+
+- More detail for [/resubmit](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1#4-resubmit)
+
+- /status. Introduce new flag `allowResubmit:true`. Service can return false OR don't return this field. If don't mind about user 's data change
+
+### Steps to upgrade a NodeJS integration
+
+- Get the last version of the [Javascript Server SDK (1.3)](https://github.com/blockpass-org/blockpass-serversdk/releases/tag/v1.3) (example included)
+
+- Implement new endpoint `/resubmit`
+
+``` javascript
+router.post('/blockpass/api/resubmit', async (req, res) => {
+    try {
+        const { code, fieldList, certList } = req.body
+
+        const payload = await serverSdk.resubmitDataFlow({ code, fieldList, certList })
+        return res.json(payload)
+    } catch (ex) {
+        console.error(ex)
+        return res.status(500).json({
+            err: 500,
+            msg: ex.message,
+        })
+    }
+})
+```
