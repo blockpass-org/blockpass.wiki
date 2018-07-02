@@ -43,7 +43,7 @@
 <img src="Services/img/1.3.new_phone_ui_2.jpg" alt="KYC Phone screen is improved for better UX" width="320"/>
 
     - Resubmit data to service
-<img src="Services/img/1.3.service_resubmit.jpg.jpg" alt="Resubmit data to service" width="320"/>
+<img src="Services/img/1.3.service_resubmit.jpg" alt="Resubmit data to service" width="320"/>
 
 
 ## SDK changelog
