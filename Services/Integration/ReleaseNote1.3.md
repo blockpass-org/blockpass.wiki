@@ -20,13 +20,13 @@
 ```
 - Update on UI:
     - User will be able to see list of registered Services, allow him/her to quickly view the status / progress of his registration
-![Registed services are display in the home screen for quick access](Services/img/1.3.service_screen.jpg)
+<img src="Services/img/1.3.service_screen.jpg" alt="Registed services are display in the home screen for quick access" width="320"/>
 
     - Improve UI on KYC address screen
-![KYC Address screen is improved for better UX](Services/img/1.3.new_address_ui.jpg)
+<img src="Services/img/1.3.new_address_ui.jpg" alt="KYC Address screen is improved for better UX" width="320"/>
 
     - Improve UI on KYC phone screen
-![KYC Phone screen is improved for better UX](Services/img/1.3.new_phone_ui.jpg)
-![KYC Phone screen is improved for better UX](Services/img/1.3.new_phone_ui_2.jpg)
+<img src="Services/img/1.3.new_phone_ui.jpg" alt="KYC Phone screen is improved for better UX" width="320"/>
+<img src="Services/img/1.3.new_phone_ui_2.jpg" alt="KYC Phone screen is improved for better UX" width="320"/>
 
 ### SDK changelog
