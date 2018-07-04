@@ -27,8 +27,7 @@
     - [3.3 onfido-service-cert (Version 1.2+)](#33-onfido-service-cert-version-12)
     - [3.4 complyadvantage-service-cert (Version 1.2+)](#34-complyadvantage-service-cert-version-12)
     - [3.5 onfido (Before Version 1.2) [deprecated]](#35-onfido-before-version-12-deprecated)
-  - [4. Mobile App <-> Service SSO sequence diagram](#4-mobile-app---service-sso-sequence-diagram)
-  - [5. Mobile App <-> Service Register sequence diagram](#5-mobile-app---service-register-sequence-diagram)
+  - [4. Mobile App <-> Service 's Endpoints flow chart](#4-mobile-app---service-s-endpoints-flow-chart)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
