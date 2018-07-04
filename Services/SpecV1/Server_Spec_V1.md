@@ -830,44 +830,20 @@ Example:
 }
 ```
 
-### 4. Mobile App <-> Service SSO sequence diagram
+### 4. Mobile App <-> Service 's Endpoints flow chart
 
-![Mobile app sso](Services/img/mobile-app-login.png)
-
-``` mermaid
-sequenceDiagram
-participant MobileApp
-participant Services
-
-MobileApp->>Services: /status
-Note right of Services: bpId -> status -> has record -> Sso Complete
-Services-->>MobileApp: your kyc status
-Note left of MobileApp: status='notFound'
-MobileApp->>Services:/login
-Note right of Services: create record -> uploadToken
-Services-->>MobileApp:upload following data
-Note left of MobileApp: requiredFields, certs (ask user)
-MobileApp->>Services:/upload
-Note right of Services: store data -> Sso Complete
-```
-
-### 5. Mobile App <-> Service Register sequence diagram
-
-![Mobile app register](Services/img/mobile-app-register.png)
+![Mobile app register](Services/img/mobile-app-endpoints.png)
 
 ``` mermaid
-sequenceDiagram
-participant MobileApp
-participant Services
+graph LR
+A[/status] -->|notFound| B{qr.session_code?}
+B --> |yes|C[/login]
+B --> |no|D[/register]
+C--> E[/uploadData?uploadToken]
+D -->E[/uploadData?uploadToken]
 
-MobileApp->>Services: /status
-Note right of Services: bpId -> status -> has record -> finish
-Services-->>MobileApp: your kyc status
-Note left of MobileApp: status='notFound'
-MobileApp->>Services:/register
-Note right of Services: create record -> uploadToken
-Services-->>MobileApp:upload following data
-Note left of MobileApp: requiredFields, certs (ask user)
-MobileApp->>Services:/upload
-Note right of Services: store data -> finish
+A --> F{Any fields missing or updated}
+F --> |yes|G{status.allowResubmit}
+G --> |yes|H[/resubmit]
+H --> E[/uploadData?uploadToken]
 ```
