@@ -174,20 +174,19 @@ Service side will need to give Blockpass team the list of required KYC fields th
 * result: should be `success` of `failed`
 * custom_data: Json Object as String
 ``` javascript
-{ 
-  status: 'success',
-  refId: '1dbf8e69-c19a-4971-90db-f74164ca389e',
-  data: {} 
+{
+    session_Code, // SSO Session code
+    extraData     // Custom data forward to web-browser
 }
 ```
 
 **Response**: 
 * **KycProfile** (JSON):
 ``` javascript
-{
-    "id" : "....",          // BlockpassProfileId
-        
-    // Please ignore others fields. in-development status
+{ 
+  status: 'success',
+  refId: '1dbf8e69-c19a-4971-90db-f74164ca389e',
+  data: {} 
 }
 ```
 
@@ -211,17 +210,21 @@ Service side will need to give Blockpass team the list of required KYC fields th
 * noty.mssg: Body of PN message
 
 ``` javascript
-{ status: 'success',
-  refId: '1a4f1645-9495-4784-84dd-6409197bb342',
-  data: {} 
+{
+  noti: {
+    type: 'info',
+    title,
+    mssg: msg
+  }
 }
 ```
 
 **Response**:
 * (JSON):
 ``` javascript
-{
-    "status" : "success",          // BlockpassProfileId
+{ status: 'success',
+  refId: '1a4f1645-9495-4784-84dd-6409197bb342',
+  data: {} 
 }
 ```
 
