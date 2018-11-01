@@ -133,7 +133,7 @@ Service side will need to give Blockpass team the list of required KYC fields th
 
 **Endpoint**: `/api/3rdService/user`
 
-**Method**: POST
+**Method**: GET
 
 **Header**:
 * Content-Type: application/json
