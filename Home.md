@@ -9,7 +9,7 @@ Blockpass offers 2 ways of integration for Merchants
     + customizable
     + requires coding (Node.Js preferable)
   
-  * [using our KYC dashboard](https://github.com/blockpass-org/blockpass/wiki/Kyc-dashboard.md)
+  * [using our KYC Connect dashboard](https://github.com/blockpass-org/blockpass/wiki/Kyc-dashboard.md)
     + provides an interface scpecifically designed for KYC verification
     + integrates all features of Blockpass by default
     + hosted by you
