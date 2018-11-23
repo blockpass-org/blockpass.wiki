@@ -1,18 +1,21 @@
 # Welcome to the Blockpass Wiki
 
-## Specification
-  - [Suggested user flow](https://github.com/blockpass-org/blockpass/wiki/User_Flow)
-  - [Server side](https://github.com/blockpass-org/blockpass/wiki/Server_Spec_V1)
-  - [Client side](https://github.com/blockpass-org/blockpass/wiki/Client_Spec_V1)
 
-## Integration Guide
+Blockpass offers 2 ways of integration for Merchants
 
-  - [Auth Service](https://github.com/blockpass-org/blockpass/wiki/AuthBackend)
+  * [using our SDKs](https://github.com/blockpass-org/blockpass/wiki/Sdk.md)
+    + integrates with your own platform and workflow
+    + immediate access to data
+    + customizable
+    + requires coding (Node.Js preferable)
+  
+  * [using our KYC dashboard](https://github.com/blockpass-org/blockpass/wiki/Kyc-dashboard.md)
+    + provides an interface scpecifically designed for KYC verification
+    + integrates all features of Blockpass by default
+    + hosted by you
+    + easy installation
+    + few coding required
+    + provides API to retrieve data
 
-## SDK
-  - JS
-    - [Server SDK](https://github.com/blockpass-org/blockpass-serversdk)
-    - [Web SDK](https://github.com/blockpass-org/blockpass-websdk)
 
-### License 
-APACHE 2.0
+
