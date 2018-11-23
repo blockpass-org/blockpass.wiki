@@ -1,21 +1,8 @@
 # Welcome to the Blockpass Wiki
 
+Blockpass documentation has moved here:
+[https://github.com/blockpass-org/blockpass](https://github.com/blockpass-org/blockpass)
 
-Blockpass offers 2 ways of integration for Merchants
-
-  * [using our SDKs](https://github.com/blockpass-org/blockpass/wiki/Sdk)
-    + integrates with your own platform and workflow
-    + immediate access to data
-    + customizable
-    + requires coding (Node.Js preferable)
-  
-  * [using our KYC dashboard](https://github.com/blockpass-org/blockpass/wiki/Kyc-dashboard)
-    + provides an interface scpecifically designed for KYC verification
-    + integrates all features of Blockpass by default
-    + hosted by you
-    + easy installation
-    + few coding required
-    + provides API to retrieve data
 
 
 
